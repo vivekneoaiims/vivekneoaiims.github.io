@@ -3,13 +3,12 @@
    or PowerPoint as a PDF. Replace the PDF and the page updates.
 
    Page markup:
-     <div id="deck" data-pdf="basics.pdf"></div>
-     <script type="application/json" id="deck-tools"> [ … ] </script>   (optional)
+     <div id="deck" data-pdf="basics.pdf" data-download="ABG-Basics"></div>
+     <a class="deck-download" href="basics.pdf">Download PDF</a>   (optional)
 
-   deck-tools: "Try it yourself" buttons. Each entry:
-     { "match": ["words on the slide", …], "label": "Button text", "href": "page.html#spot" }
-   The button shows on every slide whose text contains one of the
-   "match" phrases (case ignored), so it survives reordering slides.
+   Every slide carries a very light logo watermark (assets/watermark.png).
+   "All slides" and the downloaded PDF also get a footer:
+   vivekneoaiims.com · page number. The download leaves out build stages.
 
    Keys: → / Space / PageDown next · ← / PageUp back · Home / End
          T teach mode · F full screen · B blank · Esc exit teach mode
@@ -21,7 +20,8 @@
   pdfjsLib.GlobalWorkerOptions.workerSrc = BASE + 'vendor/pdf.worker.min.js';
 
   var url = root.dataset.pdf, KEY = 'deck:' + location.pathname;
-  var tools = []; try { tools = JSON.parse((document.getElementById('deck-tools') || {}).textContent || '[]'); } catch (e) {}
+  var SITE = 'vivekneoaiims.com', WM_ALPHA = 0.06;
+  var wm = new Image(), wmReady = false; wm.onload = function () { wmReady = true; cache = {}; order = []; draw(); }; wm.src = BASE + 'watermark.png';
   var pdf = null, N = 0, cur = 1, texts = [], stage = [], aspect = 4 / 3, mode = 'one', teach = false;
   var cache = {}, order = [];
 
@@ -39,7 +39,6 @@
         '<span class="dk-count" aria-live="polite">–</span>' +
         '<button type="button" class="dk-next" aria-label="Next slide">→</button>' +
         '<input type="range" class="dk-scrub" min="1" max="1" value="1" aria-label="Go to slide">' +
-        '<a class="dk-try" hidden target="_blank" rel="noopener"></a>' +
         '<span class="dk-sp"></span>' +
         '<span class="dk-view" role="group" aria-label="View"><button type="button" data-v="one" class="on">One at a time</button><button type="button" data-v="scroll">All slides</button></span>' +
         '<button type="button" class="dk-teach">▶ Teach mode</button>' +
@@ -53,7 +52,7 @@
 
   var Q = function (s) { return root.querySelector(s); };
   var stageEl = Q('.dk-stage'), canvas = Q('.dk-canvas'), msg = Q('.dk-msg'), bar = Q('.dk-bar'),
-      count = Q('.dk-count'), scrub = Q('.dk-scrub'), tryBtn = Q('.dk-try'), blank = Q('.dk-blank'),
+      count = Q('.dk-count'), scrub = Q('.dk-scrub'), blank = Q('.dk-blank'),
       scrollBox = Q('.dk-scroll'), textBox = Q('.dk-text'), frame = Q('.dk-frame');
 
   /* ── rendering ── */
@@ -66,13 +65,28 @@
     bar.style.maxWidth = teach ? '' : Math.max(Math.round(w), 560) + 'px';
     return { w: w, h: h };
   }
-  function renderPage(n, cssW) {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2.5), key = n + '@' + Math.round(cssW * dpr);
+  /* watermark (all views) + optional footer "vivekneoaiims.com · n" */
+  function stamp(ctx, w, h, num) {
+    if (wmReady) {
+      var ih = h * 0.62, iw = ih * wm.width / wm.height;
+      ctx.save(); ctx.globalAlpha = WM_ALPHA; ctx.drawImage(wm, (w - iw) / 2, (h - ih) / 2, iw, ih); ctx.restore();
+    }
+    if (num) {
+      var fs = Math.max(9, h * 0.026);
+      ctx.save(); ctx.font = '500 ' + fs + 'px Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      var txt = SITE + '  ·  ' + num, y = h - fs * 0.75;
+      ctx.lineWidth = fs * 0.28; ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.strokeText(txt, w / 2, y);
+      ctx.fillStyle = 'rgba(60,60,67,.85)'; ctx.fillText(txt, w / 2, y); ctx.restore();
+    }
+  }
+  function renderPage(n, cssW, num) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5), key = n + '@' + Math.round(cssW * dpr) + '#' + (num || '');
     if (cache[key]) return cache[key];
     var p = pdf.getPage(n).then(function (page) {
       var v1 = page.getViewport({ scale: 1 }), scale = cssW * dpr / v1.width, vp = page.getViewport({ scale: scale });
       var c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
-      return page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () { return c; });
+      var ctx = c.getContext('2d');
+      return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function () { stamp(ctx, c.width, c.height, num); return c; });
     });
     cache[key] = p; order.push(key);
     while (order.length > 14) delete cache[order.shift()];
@@ -96,18 +110,9 @@
     count.textContent = cur + ' / ' + N; scrub.value = cur;
     canvas.setAttribute('aria-label', 'Slide ' + cur + ' of ' + N);
     textBox.textContent = texts[cur - 1] ? 'Slide ' + cur + ': ' + texts[cur - 1] : '';
-    var t = toolFor(cur);
-    if (t) { tryBtn.hidden = false; tryBtn.href = t.href; tryBtn.textContent = '✎ Try it yourself: ' + t.label; } else tryBtn.hidden = true;
     try { history.replaceState(null, '', '#slide=' + cur); } catch (e) {}
     try { localStorage.setItem(KEY, cur); } catch (e) {}
     draw();
-  }
-  function toolFor(n) {
-    var t = (texts[n - 1] || '').toLowerCase(); if (!t) return null;
-    for (var i = 0; i < tools.length; i++) {
-      var m = tools[i].match || []; for (var j = 0; j < m.length; j++) if (t.indexOf(String(m[j]).toLowerCase()) >= 0) return tools[i];
-    }
-    return null;
   }
 
   /* ── build stages: a page whose words all reappear on the next page
@@ -130,16 +135,15 @@
       es.forEach(function (e) {
         if (!e.isIntersecting || e.target.dataset.done) return; e.target.dataset.done = 1;
         var n = +e.target.dataset.n, cv = e.target.querySelector('canvas');
-        renderPage(n, e.target.clientWidth).then(function (c) { cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); });
+        renderPage(n, e.target.clientWidth, +e.target.dataset.k).then(function (c) { cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); });
       });
     }, { rootMargin: '600px 0px' }) : null;
+    var k = 0;
     for (var n = 1; n <= N; n++) {
       if (stage[n - 1]) continue;
-      var f = document.createElement('figure'); f.className = 'dk-card'; f.dataset.n = n;
-      f.innerHTML = '<canvas style="aspect-ratio:' + aspect + '" role="img" aria-label="Slide ' + n + '"></canvas><figcaption><span>' + n + '</span></figcaption>';
-      var t = toolFor(n);
-      if (t) f.querySelector('figcaption').insertAdjacentHTML('beforeend', '<a href="' + t.href + '" target="_blank" rel="noopener">✎ Try it yourself: ' + t.label + '</a>');
-      f.addEventListener('click', function (e) { if (e.target.closest('a')) return; setMode('one'); show(+this.dataset.n); stageEl.scrollIntoView({ block: 'center' }); });
+      var f = document.createElement('figure'); f.className = 'dk-card'; f.dataset.n = n; f.dataset.k = ++k;
+      f.innerHTML = '<canvas style="aspect-ratio:' + aspect + '" role="img" aria-label="Slide ' + k + '"></canvas>';
+      f.addEventListener('click', function () { setMode('one'); show(+this.dataset.n); stageEl.scrollIntoView({ block: 'center' }); });
       scrollBox.appendChild(f); if (io) io.observe(f); else f.dataset.done = 1;
     }
   }
@@ -196,6 +200,42 @@
     if (sx == null) return; var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(cur + (dx < 0 ? 1 : -1));
   });
+  /* ── Download PDF: the original slides, minus build stages, with the
+     watermark and footer stamped on (pdf-lib, loaded only when asked) ── */
+  function loadScript(src) { return new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
+  function download(btn) {
+    if (btn.dataset.busy) return; btn.dataset.busy = 1; var label = btn.textContent; btn.textContent = 'Preparing PDF…';
+    var done = function () { delete btn.dataset.busy; btn.textContent = label; };
+    Promise.all([
+      window.PDFLib ? 0 : loadScript(BASE + 'vendor/pdf-lib.min.js'),
+      fetch(url).then(function (r) { return r.arrayBuffer(); }),
+      fetch(BASE + 'watermark.png').then(function (r) { return r.arrayBuffer(); })
+    ]).then(function (a) {
+      var L = window.PDFLib, src;
+      return L.PDFDocument.load(a[1]).then(function (d) { src = d; return L.PDFDocument.create(); }).then(function (out) {
+        var keep = []; for (var i = 0; i < src.getPageCount(); i++) if (!stage[i]) keep.push(i);
+        return Promise.all([out.copyPages(src, keep), out.embedPng(a[2]), out.embedFont(L.StandardFonts.Helvetica)]).then(function (r) {
+          var pages = r[0], img = r[1], font = r[2];
+          pages.forEach(function (pg, j) {
+            out.addPage(pg);
+            var sz = pg.getSize(), W = sz.width, H = sz.height, ih = H * 0.62, iw = ih * img.width / img.height;
+            pg.drawImage(img, { x: (W - iw) / 2, y: (H - ih) / 2, width: iw, height: ih, opacity: WM_ALPHA });
+            var fs = H * 0.022, txt = SITE + '  \u00b7  ' + (j + 1), tw = font.widthOfTextAtSize(txt, fs);
+            pg.drawText(txt, { x: (W - tw) / 2, y: fs * 0.9, size: fs, font: font, color: L.rgb(0.24, 0.24, 0.26), opacity: 0.85 });
+          });
+          out.setTitle(document.title); out.setAuthor('Dr. Vivek Kumar'); out.setSubject(SITE);
+          return out.save();
+        });
+      });
+    }).then(function (bytes) {
+      var blob = new Blob([bytes], { type: 'application/pdf' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = (root.dataset.download || 'slides') + ' - ' + SITE + '.pdf';
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      done();
+    }).catch(function (err) { console.error(err); done(); location.href = url; });
+  }
+  document.querySelectorAll('a.deck-download').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); download(a); }); });
+
   window.addEventListener('hashchange', function () { var m = /slide=(\d+)/.exec(location.hash); if (m && +m[1] !== cur) show(+m[1]); });
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { cache = {}; order = []; draw(); }, 150); });
 
@@ -214,7 +254,7 @@
       setTimeout(function () { r.hidden = true; }, 9000);
     }
     if (/[?&]teach\b/.test(location.search)) { root.classList.add('dk-teach'); teach = true; document.body.classList.add('dk-teaching'); setTimeout(draw, 60); }
-    /* read every slide's words (for "Try it yourself", build stages, screen readers) */
+    /* read every slide's words (build stages, screen readers) */
     var jobs = [];
     for (var n = 1; n <= N; n++) jobs.push(pdf.getPage(n).then(function (p) { return p.getTextContent(); }).then(function (tc) { return tc.items.map(function (i) { return i.str; }).join(' ').replace(/\s+/g, ' ').trim(); }).catch(function () { return ''; }));
     return Promise.all(jobs).then(function (t) { texts = t; markStages(); show(cur); });

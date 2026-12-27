@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ABG: Basics | Dr. Vivek Kumar</title>
 <meta name="description" content="Blood gas analysis in the newborn: teaching slides by Dr. Vivek Kumar (Neonatology, LHMC New Delhi), with interactive tools to practise.">
-<link rel="stylesheet" href="../../assets/learn.css?v=6">
+<link rel="stylesheet" href="../../assets/learn.css?v=7">
 </head>
 <body data-page="deck" data-topic="abg" data-level="basics">
 <main>
@@ -13,32 +13,24 @@
 <header class="deck-head">
   <div class="who">Basics</div>
   <h1>Blood gas analysis</h1>
-  <p>The art of homeostasis. Click or swipe through the slides; buttons marked ✎ open a tool where you can try it yourself.</p>
+  <p>The art of homeostasis. Click or swipe through the slides. Want to practise? Open the interactive tools.</p>
   <div class="deck-links">
     <a class="deck-teach" href="?teach">▶ Teach this in class</a>
-    <a href="interactive.html">Interactive tools</a>
+    <a href="interactive.html">✎ Interactive tools</a>
+    <a class="deck-download" href="basics.pdf">⬇ Download PDF</a>
   </div>
 </header>
 
 <!-- ═══ THE SLIDES ═══
      To update: export your Keynote as PDF and replace basics.pdf (same name). -->
-<div id="deck" data-pdf="basics.pdf"></div>
+<div id="deck" data-pdf="basics.pdf" data-download="ABG Basics"></div>
 
-<!-- "Try it yourself" buttons: shown on any slide containing one of the "match" phrases -->
-<script type="application/json" id="deck-tools">
-[
-  { "match": ["4 primary ways", "henderson"],          "label": "pH seesaw",          "href": "interactive.html#why-blood-gas" },
-  { "match": ["determine the primary disorder", "compensat", "evaluate the abg", "evaluate:"], "label": "ABG decoder", "href": "interactive.html#four-steps" },
-  { "match": ["oxygenation"],                           "label": "oxygen and SpO₂",    "href": "interactive.html#oxygen" },
-  { "match": ["summary"],                               "label": "ABG sorting game",   "href": "interactive.html#practice" }
-]
-</script>
 
 </main>
 <script src="../../assets/registry.js?v=6"></script>
 <script src="../../assets/glossary.js?v=6"></script>
 <script src="../../assets/learn.js?v=6"></script>
 <script src="../../assets/vendor/pdf.min.js"></script>
-<script src="../../assets/slides.js?v=6"></script>
+<script src="../../assets/slides.js?v=7"></script>
 </body>
 </html>
