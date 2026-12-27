@@ -24,7 +24,7 @@ window.LEARN_REGISTRY = {
           blurb: 'Read any blood gas in under a minute.',
           levels: {
             basics: {
-              title: 'Basics', audience: 'Nurses & MBBS students', time: '~40 min', file: 'basics.html',
+              title: 'Basics', audience: 'Nurses & MBBS students', time: '~40 min', file: 'interactive.html', deck: 'basics.html',
               modules: [
                 { id: 'abg-b-01', n: 1, title: 'Why blood gas?',           anchor: 'why-blood-gas', status: 'live', mins: 6 },
                 { id: 'abg-b-02', n: 2, title: 'Getting a good sample',    anchor: 'good-sample', status: 'live', mins: 7 },

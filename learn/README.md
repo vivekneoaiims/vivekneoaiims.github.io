@@ -84,3 +84,15 @@ quiz question becomes one full-screen slide; the simulators stay live.
 - PowerPoint-style first slide in Teach mode: the `<div class="ppt-title">` block inside `.level-head`.
 - Click-to-reveal (like PowerPoint animations): give any element `class="step"`; it appears on the next click in Teach mode.
 - On pages with `class="click-advance"` on `<body>`, clicking empty slide space also moves forward.
+
+## Slide decks (from Keynote / PowerPoint)
+ABG: Basics is now taught from Dr. Kumar's own slides.
+
+- `respiratory/abg/basics.pdf`: the slides. **To update, export from Keynote and replace this file, keeping the name `basics.pdf`.**
+- `respiratory/abg/basics.html`: the slide page (viewer, Teach mode, "Try it yourself" buttons). No need to edit it.
+- `respiratory/abg/interactive.html`: the earlier interactive page, now the tools the slides link to.
+- `assets/slides.js` + `assets/vendor/` (PDF.js): the viewer.
+
+Keynote export: File → Export To → PDF → Image Quality "Better", tick "Print each stage of builds" if you want animations step by step. Don't tick "Include presenter notes".
+"Try it yourself" buttons appear on slides containing certain words; the list is in `basics.html` (`deck-tools`).
+The slide page works on the website or a local web server, not when double-clicked as a file.

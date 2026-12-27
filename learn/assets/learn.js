@@ -438,6 +438,13 @@
                                : '<span><span class="n">' + m.n + '</span>' + m.title + '<em>soon</em></span>') + '</li>';
       }).join('');
       var start = el.querySelector('.door-start');
+      if (lv.deck) {
+        var list = el.querySelector('.door-list');
+        list.insertAdjacentHTML('beforebegin', '<p class="door-tools-h">Slides, plus interactive tools:</p>');
+        if (start) { start.href = ROOT + tp.path + lv.deck; start.textContent = 'Open the slides'; }
+        if (!el.querySelector('.door-teach')) el.querySelector('.door-foot').appendChild(h('a', { class: 'door-teach', href: ROOT + tp.path + lv.deck + '?teach' }, 'Teach in class'));
+        start = null;
+      }
       if (start) {
         if (live.length) { var nx = live.filter(function (m) { return !d[m.id]; })[0] || live[0]; start.href = modUrl(nx.id); start.textContent = done ? 'Continue: ' + nx.title : 'Start ' + lv.title; }
         else { start.removeAttribute('href'); start.textContent = 'Coming soon'; start.classList.add('off'); }
@@ -484,12 +491,23 @@
     });
   }
 
+  /* ── Deck page: a level taught from the teacher's own slides (slides.js) ── */
+  function deckPage(topicId, lk) {
+    var tr, tp; REG.tracks.forEach(function (t) { t.topics.forEach(function (x) { if (x.id === topicId) { tr = t; tp = x; } }); });
+    if (!tp || !tp.levels[lk]) return;
+    var lv = tp.levels[lk];
+    topbar([['Learn', ROOT], [tr.title, ROOT + '#' + tr.id], [tp.title, ROOT + tp.path], [lv.title]]);
+    document.body.classList.add('lvl-' + lk);
+    document.title = tp.title + ': ' + lv.title + ' | Dr. Vivek Kumar';
+  }
+
   /* ── Boot ── */
   var page = document.body.dataset.page;
   if (page === 'level') levelPage(document.body.dataset.topic, document.body.dataset.level);
   else if (page === 'topic') topicPage(document.body.dataset.topic);
   else if (page === 'hub') hubPage();
   else if (page === 'glossary') glossaryPage();
+  else if (page === 'deck') deckPage(document.body.dataset.topic, document.body.dataset.level);
   footer(); wireLinks(); wireTerms(); wirePocket();
 
   window.Learn = { quiz: quiz, hh: hh, hplus: hplus, decode: decode, N: N, url: resolve, wire: function (el) { wireLinks(el); wireTerms(el); }, done: markDone };

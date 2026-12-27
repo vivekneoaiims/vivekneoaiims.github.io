@@ -388,3 +388,64 @@ body.teach .check-btn { display: none; }
 
 /* section list: no numbers, just a progress circle */
 .l-rail .n, .door-list .n { font-size: 0; width: .9rem; height: .9rem; margin-top: .3rem; }
+
+/* ══════════ SLIDE DECK VIEWER (slides.js) ══════════ */
+body[data-page="deck"] main { max-width: 1100px; }
+.deck-head { margin: 1.6rem 0 1rem; }
+.deck-head .who { font: 700 1.25rem var(--hand); color: var(--lvl); }
+.deck-head h1 { font: 500 2.1rem/1.2 var(--serif); margin: .1rem 0 .3rem; }
+.deck-head p { margin: 0; color: var(--ink-mid); max-width: 44em; }
+.deck-links { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .9rem; }
+.deck-links a { font: 600 .88rem var(--sans); color: var(--lvl); border: 1.5px solid var(--lvl); border-radius: 22px; padding: .4rem .95rem; text-decoration: none; }
+.deck-links a:hover { background: var(--lvl); color: #fff; }
+.dk-frame { position: relative; }
+.dk-stage { position: relative; background: #fff; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 24px rgba(28,28,30,.07); outline: none; }
+.dk-stage:focus-visible { outline: 2.5px solid var(--gold); }
+.dk-canvas { display: block; }
+.dk-msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-light); font-size: .95rem; text-align: center; padding: 1rem; }
+.dk-hit { position: absolute; top: 0; bottom: 0; width: 30%; background: transparent; border: 0; cursor: pointer; z-index: 2; }
+.dk-hit-prev { left: 0; cursor: w-resize; } .dk-hit-next { right: 0; width: 70%; cursor: e-resize; }
+.dk-blank { position: fixed; inset: 0; background: #000; z-index: 120; cursor: pointer; }
+.dk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .7rem; padding: .7rem 0; }
+.dk-bar button, .dk-try { font: 500 .88rem var(--sans); border: 1px solid var(--rule); background: var(--paper); color: var(--ink); border-radius: 8px; padding: .42rem .8rem; cursor: pointer; text-decoration: none; }
+.dk-prev, .dk-next { font-size: 1.05rem !important; width: 2.8rem; }
+.dk-next { background: var(--lvl) !important; color: #fff !important; border-color: var(--lvl) !important; }
+.dk-count { min-width: 4.6rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--ink-mid); font-size: .92rem; }
+.dk-scrub { flex: 1 1 140px; max-width: 260px; accent-color: var(--lvl); }
+.dk-try { color: var(--lvl) !important; border: 1.5px dashed var(--lvl) !important; font-weight: 600 !important; }
+.dk-try:hover { background: var(--lvl-light) !important; }
+.dk-sp { flex: 1; }
+.dk-view { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.dk-view button { border: 0 !important; border-radius: 0 !important; }
+.dk-view button.on { background: var(--lvl-light) !important; color: var(--lvl) !important; font-weight: 600 !important; }
+.dk-teach { background: var(--lvl) !important; color: #fff !important; border-color: var(--lvl) !important; font-weight: 600 !important; }
+.dk-exit { display: none; }
+.dk-tip { display: none; font-size: .82rem; color: var(--ink-light); }
+@media (max-width: 600px) and (orientation: portrait) { .dk-tip { display: block; } .dk-scrub, .dk-sp { display: none; } }
+.dk-resume { position: absolute; top: .7rem; left: 50%; transform: translateX(-50%); z-index: 5; background: var(--ink); color: #fff; font-size: .88rem; padding: .45rem .5rem .45rem 1rem; border-radius: 30px; box-shadow: 0 4px 14px rgba(0,0,0,.2); white-space: nowrap; }
+.dk-resume button { margin-left: .6rem; font: 600 .85rem var(--sans); background: #fff; color: var(--ink); border: 0; border-radius: 20px; padding: .3rem .8rem; cursor: pointer; }
+.dk-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.dk-mode-scroll .dk-stage, .dk-mode-scroll .dk-prev, .dk-mode-scroll .dk-next, .dk-mode-scroll .dk-count, .dk-mode-scroll .dk-scrub, .dk-mode-scroll .dk-try, .dk-mode-scroll .dk-tip { display: none !important; }
+.dk-scroll { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 1.1rem; }
+.dk-card { margin: 0; background: #fff; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; cursor: zoom-in; }
+.dk-card canvas { display: block; width: 100%; height: auto; background: #faf9f7; }
+.dk-card figcaption { display: flex; justify-content: space-between; gap: .6rem; padding: .4rem .7rem; font-size: .8rem; color: var(--ink-light); border-top: 1px solid var(--rule); }
+.dk-card figcaption a { color: var(--lvl); font-weight: 600; text-decoration: none; }
+/* teach mode: the slide fills the screen */
+body.dk-teaching { overflow: hidden; }
+body.dk-teaching .l-top, body.dk-teaching .l-foot, body.dk-teaching .deck-head, body.dk-teaching .deck-after { display: none !important; }
+.dk-teach .dk-frame { position: fixed; inset: 0; z-index: 100; background: #111; display: flex; flex-direction: column; }
+.dk-teach .dk-stage { flex: 1; border: 0; border-radius: 0; background: #111; box-shadow: none; }
+.dk-teach .dk-bar { background: #1d1d1f; padding: .45rem 1rem; }
+.dk-teach .dk-bar button, .dk-teach .dk-try { background: #2c2c2f; color: #eee; border-color: #3a3a3e; }
+.dk-teach .dk-count { color: #bbb; }
+.dk-teach .dk-view, .dk-teach .dk-teach, .dk-teach .dk-tip, .dk-teach .dk-resume { display: none !important; }
+.dk-teach .dk-exit { display: inline-block; }
+.dk-teach .dk-try { background: transparent !important; color: #e6c3d3 !important; border-color: #e6c3d3 !important; }
+.dk-teach .dk-bar { opacity: .25; transition: opacity .2s; } .dk-teach .dk-bar:hover, .dk-teach .dk-bar:focus-within { opacity: 1; }
+/* banner on the interactive-tools page */
+.tools-banner { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; justify-content: space-between; background: var(--lvl-light); border-radius: 12px; padding: .8rem 1.1rem; margin: 0 0 1.4rem; font-size: .95rem; }
+.tools-banner a { font-weight: 600; color: var(--lvl); text-decoration: none; }
+.door-tools-h { margin: .2rem 0 .3rem; font-size: .85rem; color: var(--ink-mid); }
+#deck [hidden] { display: none !important; }
+.dk-bar { margin: 0 auto; }
